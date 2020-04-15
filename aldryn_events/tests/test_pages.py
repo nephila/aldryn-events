@@ -1,11 +1,14 @@
 # -*- coding: utf-8 -*-
-from __future__ import unicode_literals
+
 
 import mock
 
 from django.conf import settings
 from django.core import mail
-from django.core.urlresolvers import reverse
+try:
+    from django.core.urlresolvers import reverse
+except ImportError:
+    from django.urls import reverse
 
 from importlib import import_module
 from cms import api
@@ -368,7 +371,7 @@ class RegistrationTestCase(EventBaseTestCase):
 
         # test if registration is really on db
         registration = event.registration_set.get()
-        for k, v in data.items():
+        for k, v in list(data.items()):
             self.assertEqual(getattr(registration, k), v)
 
     @mock.patch('aldryn_events.models.timezone')

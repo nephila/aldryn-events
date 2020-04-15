@@ -3,7 +3,10 @@
 from datetime import timedelta, date
 
 from django import template
-from django.core.urlresolvers import reverse, NoReverseMatch
+try:
+    from django.core.urlresolvers import reverse, NoReverseMatch
+except ImportError:
+    from django.urls import reverse, NoReverseMatch
 from django.template.loader import get_template
 from django.utils.dates import MONTHS
 from django.utils import timezone
@@ -87,7 +90,7 @@ def build_calendar_context(year, month, language, namespace, site_id=None):
         'current_date': current_date,
         'last_month': current_date - timedelta(days=1),
         'next_month': (current_date + timedelta(days=31)).replace(day=1),
-        'label': u"{0} {1}".format(MONTHS.get(int(month)), year),
+        'label': "{0} {1}".format(MONTHS.get(int(month)), year),
         'namespace': namespace
     }
 
@@ -95,7 +98,7 @@ def build_calendar_context(year, month, language, namespace, site_id=None):
     # TODO: can configure css classes in appconfig ;)
     _calendar = build_calendar(year, month, language, namespace, site_id)
     calendar_list = []
-    for day, events in _calendar.items():
+    for day, events in list(_calendar.items()):
         css = []
         if events:
             for event in events:

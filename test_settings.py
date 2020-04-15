@@ -1,7 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 
-from __future__ import unicode_literals
 
 from distutils.version import LooseVersion
 from cms import __version__ as cms_string_version
@@ -15,11 +14,9 @@ def noop_gettext(s):
 
 gettext = noop_gettext
 
-
 HELPER_SETTINGS = {
     'TIME_ZONE': 'UTC',
     'INSTALLED_APPS': [
-        'aldryn_apphook_reload',  # for tests
         'aldryn_apphooks_config',
         'aldryn_common',
         'aldryn_translation_tools',
@@ -44,19 +41,19 @@ HELPER_SETTINGS = {
     'PARLER_LANGUAGES': {
         1: [
             {
-                'code': u'en',
-                'fallbacks': [u'de'],
+                'code': 'en',
+                'fallbacks': ['de'],
                 'hide_untranslated': False
             },
             {
-                'code': u'de',
-                'fallbacks': [u'en'],
+                'code': 'de',
+                'fallbacks': ['en'],
                 'hide_untranslated': False
             }
         ],
         'default': {
-            'code': u'en',
-            'fallbacks': [u'en'],
+            'code': 'en',
+            'fallbacks': ['en'],
             'hide_untranslated': False}
     },
     'PARLER_ENABLE_CACHING': False,
@@ -71,7 +68,7 @@ HELPER_SETTINGS = {
             {
                 'public': True,
                 'code': 'en',
-                'fallbacks': [u'de'],
+                'fallbacks': ['de'],
                 'hide_untranslated': False,
                 'name': gettext('en'),
                 'redirect_on_fallback': True,
@@ -79,7 +76,7 @@ HELPER_SETTINGS = {
             {
                 'public': True,
                 'code': 'de',
-                'fallbacks': [u'en'],
+                'fallbacks': ['en'],
                 'hide_untranslated': False,
                 'name': gettext('de'),
                 'redirect_on_fallback': True,

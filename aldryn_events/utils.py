@@ -6,10 +6,14 @@ import six
 from cms.utils.i18n import force_language, get_language_object
 from django.contrib.sites.models import Site
 from django.core.mail import send_mail
-from django.core.urlresolvers import reverse, NoReverseMatch
+try:
+    from django.core.urlresolvers import reverse, NoReverseMatch
+except ImportError:
+    from django.urls import reverse, NoReverseMatch
 from django.db.models import Q
 from django.template.loader import render_to_string
 from django.utils import timezone
+
 try:
     from collections import OrderedDict
 except ImportError:
@@ -20,7 +24,7 @@ from django.conf import settings
 
 def build_months(year, is_archive_view=False):
     months = OrderedDict()
-    month_numbers = range(1, 12 + 1)
+    month_numbers = list(range(1, 12 + 1))
 
     if is_archive_view:
         month_numbers = list(reversed(month_numbers))
@@ -75,9 +79,9 @@ def build_events_by_year(events, **config):
             events_by_year[year]['months'][event.start_date.month]['events']
             .append(event)
         )
-    flattened_events_by_year = events_by_year.values()
+    flattened_events_by_year = list(events_by_year.values())
     for year in flattened_events_by_year:
-        year['months'] = year['months'].values()
+        year['months'] = list(year['months'].values())
         year['event_count'] = 0
         for month in year['months']:
             month['event_count'] = len(month['events'])
@@ -109,7 +113,7 @@ def send_user_confirmation_email(registration, language):
     ctx = {
         'event_name': event.title,
         'first_name': registration.first_name,
-        'event_url': u"http://%s%s" % (
+        'event_url': "http://%s%s" % (
             Site.objects.get_current(), event.get_absolute_url()
         ),
     }
@@ -130,10 +134,10 @@ def send_manager_confirmation_email(registration, language, emails):
     ctx = {
         'event_name': event.title,
         'first_name': registration.first_name,
-        'event_url': u"http://%s%s" % (
+        'event_url': "http://%s%s" % (
             Site.objects.get_current(), event.get_absolute_url()
         ),
-        'registration_admin_url': u"http://%s%s" % (
+        'registration_admin_url': "http://%s%s" % (
             Site.objects.get_current(),
             reverse('admin:aldryn_events_registration_change',
                     args=[str(registration.pk)])
@@ -309,14 +313,14 @@ def is_valid_namespace_for_language(namespace, language_code):
 
 
 def get_valid_languages(namespace, language_code, site_id=None):
-        langs = [language_code]
-        if site_id is None:
-            site_id = getattr(Site.objects.get_current(), 'pk', None)
-        current_language = get_language_object(language_code, site_id)
-        fallbacks = current_language.get('fallbacks', None)
-        if fallbacks:
-            langs += list(fallbacks)
-        valid_translations = [
-            lang_code for lang_code in langs
-            if is_valid_namespace_for_language(namespace, lang_code)]
-        return valid_translations
+    langs = [language_code]
+    if site_id is None:
+        site_id = getattr(Site.objects.get_current(), 'pk', None)
+    current_language = get_language_object(language_code, site_id)
+    fallbacks = current_language.get('fallbacks', None)
+    if fallbacks:
+        langs += list(fallbacks)
+    valid_translations = [
+        lang_code for lang_code in langs
+        if is_valid_namespace_for_language(namespace, lang_code)]
+    return valid_translations

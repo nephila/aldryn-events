@@ -5,7 +5,6 @@ from itertools import chain
 from django import forms
 from django.conf import settings
 from django.contrib.sites.shortcuts import get_current_site
-from django.core.urlresolvers import reverse
 from django.http import Http404
 from django.utils import timezone
 from django.utils.cache import add_never_cache_headers
@@ -29,6 +28,11 @@ from .templatetags.aldryn_events import build_calendar_context
 from .utils import (
     build_events_by_year, get_event_q_filters, get_valid_languages
 )
+
+try:
+    from django.core.urlresolvers import reverse
+except ImportError:
+    from django.urls import reverse
 
 
 def get_language(request):
@@ -95,11 +99,11 @@ class EventListView(AppConfigMixin, NavigationMixin, ListView):
 
         if year or month or day:
             if year and month and day:
-                year, month, day = map(int, [year, month, day])
+                year, month, day = list(map(int, [year, month, day]))
                 first_date = last_date = date(year, month, day)
 
             elif year and month:
-                year, month = map(int, [year, month])
+                year, month = list(map(int, [year, month]))
                 first_date = date(year, month, 1)
                 last_date = first_date + relativedelta(months=1, days=-1)
 
@@ -136,8 +140,8 @@ class EventListView(AppConfigMixin, NavigationMixin, ListView):
         def make_outdated(obj):
             obj.is_outdated = True
             return obj
-        object_list = list(chain(object_list, map(make_outdated,
-                                                  self.archive_qs)))
+        object_list = list(chain(object_list, list(map(make_outdated,
+                                                  self.archive_qs))))
         kwargs['object_list'] = object_list
 
         return super(EventListView, self).get_context_data(**kwargs)
